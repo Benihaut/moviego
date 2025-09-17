@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recevoir{% endblock %}
+
+{% block body %}
+    <h1>Recevoir</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ recevoir.id }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_recevoir_index') }}">back to list</a>
+
+    <a href="{{ path('app_recevoir_edit', {'id': recevoir.id}) }}">edit</a>
+
+    {{ include('recevoir/_delete_form.html.twig') }}
+{% endblock %}

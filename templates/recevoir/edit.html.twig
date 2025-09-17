@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Recevoir{% endblock %}
+
+{% block body %}
+    <h1>Edit Recevoir</h1>
+
+    {{ include('recevoir/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_recevoir_index') }}">back to list</a>
+
+    {{ include('recevoir/_delete_form.html.twig') }}
+{% endblock %}

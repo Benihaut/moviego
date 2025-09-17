@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Demander{% endblock %}
+
+{% block body %}
+    <h1>Edit Demander</h1>
+
+    {{ include('demander/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_demander_index') }}">back to list</a>
+
+    {{ include('demander/_delete_form.html.twig') }}
+{% endblock %}

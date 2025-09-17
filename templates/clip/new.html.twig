@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Clip{% endblock %}
+
+{% block body %}
+    <h1>Create new Clip</h1>
+
+    {{ include('clip/_form.html.twig') }}
+
+    <a href="{{ path('app_clip_index') }}">back to list</a>
+{% endblock %}

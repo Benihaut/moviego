@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Realiser index{% endblock %}
+
+{% block body %}
+    <h1>Realiser index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for realiser in realisers %}
+            <tr>
+                <td>{{ realiser.id }}</td>
+                <td>
+                    <a href="{{ path('app_realiser_show', {'id': realiser.id}) }}">show</a>
+                    <a href="{{ path('app_realiser_edit', {'id': realiser.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="2">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_realiser_new') }}">Create new</a>
+{% endblock %}
