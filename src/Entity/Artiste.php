@@ -13,9 +13,9 @@ class Artiste
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(inversedBy: 'bio', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'artiste', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Utilisateur $Id_Utilisateur = null;
+    private ?Utilisateur $utilisateur = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $bio = null;
@@ -23,22 +23,28 @@ class Artiste
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $url = null;
 
+        public function getUtilisateur(): ?Utilisateur
+    {
+        return $this->utilisateur;
+    }
+
+    public function setUtilisateur(Utilisateur $utilisateur): static
+    {
+        $this->utilisateur = $utilisateur;
+
+        // Synchronisation inverse
+        if ($utilisateur->getArtiste() !== $this) {
+            $utilisateur->setArtiste($this);
+        }
+
+        return $this;
+    }
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdUtilisateur(): ?Utilisateur
-    {
-        return $this->Id_Utilisateur;
-    }
-
-    public function setIdUtilisateur(Utilisateur $Id_Utilisateur): static
-    {
-        $this->Id_Utilisateur = $Id_Utilisateur;
-
-        return $this;
-    }
+ 
 
     public function getBio(): ?string
     {

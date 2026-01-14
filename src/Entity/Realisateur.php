@@ -12,10 +12,9 @@ class Realisateur
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
-
     #[ORM\OneToOne(inversedBy: 'realisateur', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Utilisateur $Id_Utilisateur = null;
+    private ?Utilisateur $utilisateur = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $bio = null;
@@ -28,17 +27,22 @@ class Realisateur
         return $this->id;
     }
 
-    public function getIdUtilisateur(): ?Utilisateur
+    public function getUtilisateur(): ?Utilisateur
     {
-        return $this->Id_Utilisateur;
+        return $this->utilisateur;
     }
 
-    public function setIdUtilisateur(Utilisateur $Id_Utilisateur): static
+    public function setUtilisateur(?Utilisateur $utilisateur): self
     {
-        $this->Id_Utilisateur = $Id_Utilisateur;
+        $this->utilisateur = $utilisateur;
+            // Synchronisation inverse
+        if ($utilisateur->getRealisateur() !== $this) {
+            $utilisateur->setRealisateur($this);
+        }
 
         return $this;
     }
+    
 
     public function getBio(): ?string
     {

@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Artiste;
 use App\Entity\Realisateur;
+use App\Form\ArtisteForm;
 use App\Entity\Clip;
 use App\Entity\Proposition;
 use App\Entity\Paiement;
@@ -23,10 +24,14 @@ class ArtisteController extends AbstractController
 {
     #[Route('/', name: 'app_artiste_index', methods: ['GET'])]
     #[IsGranted('ROLE_ARTISTE')]
-    public function index(): Response
+    public function index(ArtisteRepository $artisteRepo): Response
     {
-        return $this->render('artiste/index.html.twig');
+        $artistes = $artisteRepo->findAll();
+        return $this->render('artiste/index.html.twig', [
+            'artistes' => $artistes
+        ]);
     }
+
 
     #[Route('/profils-publics', name: 'app_artiste_profils_publics', methods: ['GET'])]
     public function consulterProfilsPublics(ArtisteRepository $artisteRepo): Response
@@ -34,6 +39,49 @@ class ArtisteController extends AbstractController
         $profils = $artisteRepo->findAll(); // filtre profils publics à ajouter si besoin
         return $this->render('artiste/profils_publics.html.twig', ['profils' => $profils]);
     }
+    #[Route('/artiste/{id}', name: 'app_artiste_show', methods: ['GET'])]
+    public function show(Artiste $artiste): Response
+    {
+        return $this->render('artiste/show.html.twig', [
+            'artiste' => $artiste,
+        ]);
+    }
+    #[Route('/artiste/{id}/edit', name: 'app_artiste_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Artiste $artiste, EntityManagerInterface $em): Response
+    {
+        // Création du formulaire lié à l'entité Artiste
+        $form = $this->createForm(ArtisteForm::class, $artiste);
+        $form->handleRequest($request);
+
+        // Traitement du formulaire soumis
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Enregistrement des modifications
+            $em->flush();
+
+            // Redirection vers la liste ou la page de détail
+            return $this->redirectToRoute('app_artiste_index');
+        }
+
+        // Envoi du formulaire à la vue, avec l'entité artiste pour affichage
+        return $this->render('artiste/edit.html.twig', [
+            'artiste' => $artiste,
+            'form' => $form->createView(),  // Passe la vue du formulaire au template Twig
+        ]);
+    }
+
+
+    #[Route('/artiste/{id}', name: 'app_artiste_delete', methods: ['POST'])]
+    public function delete(Request $request, Artiste $artiste, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$artiste->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($artiste);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_artiste_index');
+    }
+
+
 
     #[Route('/clip/publier', name: 'app_artiste_publier_clip', methods: ['POST'])]
     #[IsGranted('ROLE_ARTISTE')]

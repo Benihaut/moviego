@@ -1,0 +1,13 @@
+<ul>
+    {% for profil in profils %}
+
+    <h1>Profils Publics</h1>
+        <li>
+            <a href="{{ path('app_artiste_show', {'id': profil.id}) }}">
+                {{ profil.utilisateur.pseudonyme }}
+            </a>
+        </li>
+    {% else %}
+        <li>Aucun profil trouvé</li>
+    {% endfor %}
+</ul>

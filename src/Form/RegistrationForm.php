@@ -12,6 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class RegistrationForm extends AbstractType
 {
@@ -24,6 +25,15 @@ class RegistrationForm extends AbstractType
             ->add('telephone')
             ->add('ville')
             ->add('email', EmailType::class)
+            ->add('roles', ChoiceType::class, [
+                        'choices'  => [
+                    'Artiste' => 'ROLE_ARTISTE',
+                    'Réalisateur' => 'ROLE_REALISATEUR',
+                ],
+                'multiple' => true,
+                'expanded' => true, // cases à cocher, sinon false pour liste multiple
+                'label' => 'Profil',
+            ])
             ->add('plainPassword', PasswordType::class, [
                 'mapped' => false, // ce champ n’est pas une propriété de l’entité Utilisateur
                 'attr' => ['autocomplete' => 'new-password'],
@@ -48,6 +58,10 @@ class RegistrationForm extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Utilisateur::class,
+            'csrf_protection' => true,  // Active explicitement (défaut)
+            'csrf_field_name' => '_token',
+            'csrf_token_id' => 'register_user',  // ID unique pour ce formulaire
+    
         ]);
     }
 }

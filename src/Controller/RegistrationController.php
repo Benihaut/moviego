@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Utilisateur;
+use App\Entity\Artiste; 
+use App\Entity\Realisateur;
 use App\Form\RegistrationForm;
 use App\Security\EmailVerifier;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +54,24 @@ class RegistrationController extends AbstractController
             $user->setPassword($hashedPassword);
             $user->setIsVerified(false);
 
+                        // Attribue plusieurs rôles à l'utilisateur
+            $user->setRoles(['ROLE_USER', 'ROLE_ARTISTE', 'ROLE_REALISATEUR']);
+
+        if (in_array('ROLE_ARTISTE', $user->getRoles())) {
+            $artiste = new Artiste();
+            $artiste->setUtilisateur($user); // Liaison bidirectionnelle à gérer dans Entités
+            $entityManager->persist($artiste);
+        }
+
+            // ← AJOUTEZ CETTE PARTIE POUR LE REALISATEUR
+        if (in_array('ROLE_REALISATEUR', $user->getRoles())) {
+            $realisateur = new Realisateur();
+            $realisateur->setUtilisateur($user); // Même liaison que pour Artiste
+            $entityManager->persist($realisateur);
+        }
+
+
+
             $entityManager->persist($user);
             $entityManager->flush();
 
@@ -69,7 +89,7 @@ class RegistrationController extends AbstractController
                     ->htmlTemplate('registration/confirmation_email.html.twig')
             );
 
-            return $this->redirectToRoute('app_login');
+            return $this->redirectToRoute('app_home');
         }
 
         if ($form->isSubmitted()) {
@@ -100,6 +120,6 @@ class RegistrationController extends AbstractController
 
         $this->addFlash('success', 'Votre adresse email a bien été confirmée.');
 
-        return $this->redirectToRoute('app_login');
+        return $this->redirectToRoute('app_home');
     }
 }

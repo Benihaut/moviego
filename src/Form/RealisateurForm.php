@@ -16,7 +16,7 @@ class RealisateurForm extends AbstractType
         $builder
             ->add('bio')
             ->add('url')
-            ->add('Id_Utilisateur', EntityType::class, [
+            ->add('Utilisateur', EntityType::class, [
                 'class' => Utilisateur::class,
                 'choice_label' => 'id',
             ])

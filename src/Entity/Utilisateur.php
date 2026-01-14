@@ -33,7 +33,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Le pseudonyme ne peut pas être vide")]
-    private ?string $pseudonyme = null;
+    public ?string $pseudonyme = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $telephone = null;
@@ -55,17 +55,33 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(min: 6, minMessage: "Le mot de passe doit contenir au moins 6 caractères", groups: ['registration'])]
     private ?string $plainPassword = null;
 
-    #[ORM\OneToOne(mappedBy: 'Id_Utilisateur', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'utilisateur', cascade: ['persist', 'remove'])]
     private ?Realisateur $realisateur = null;
 
-    #[ORM\OneToOne(mappedBy: 'Id_Utilisateur', cascade: ['persist', 'remove'])]
-    private ?Artiste $bio = null;
+
+    #[ORM\OneToOne(mappedBy: 'utilisateur', cascade: ['persist', 'remove'])]
+    private ?Artiste $artiste = null;
 
     #[ORM\Column]
     private bool $isVerified = false;
 
     // ------------ Méthodes pour Symfony Security ------------
+    
+        public function getArtiste(): ?Artiste
+    {
+        return $this->artiste;
+    }
 
+    public function setArtiste(?Artiste $artiste): static
+    {
+        // Synchronisation inverse
+        if ($artiste !== null && $artiste->getUtilisateur() !== $this) {
+            $artiste->setUtilisateur($this);
+        }
+        $this->artiste = $artiste;
+
+        return $this;
+    }
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
@@ -137,8 +153,8 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRealisateur(): ?Realisateur { return $this->realisateur; }
     public function setRealisateur(Realisateur $realisateur): static
     {
-        if ($realisateur->getIdUtilisateur() !== $this) {
-            $realisateur->setIdUtilisateur($this);
+        if ($realisateur->getUtilisateur() !== $this) {
+            $realisateur->setUtilisateur($this);
         }
         $this->realisateur = $realisateur;
         return $this;

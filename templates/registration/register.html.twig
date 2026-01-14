@@ -1,3 +1,4 @@
+{% extends 'base.html.twig' %}
 {% block body %}
     {% for flash_error in app.flashes('verify_email_error') %}
         <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
@@ -8,7 +9,7 @@
         <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
     {% endif %} #}
 
-    <h1>Register</h1>
+    <h1>Inscription</h1>
 
     {% if not registrationForm.vars.valid %}
         <ul class="alert alert-danger">
@@ -31,6 +32,7 @@
         {{ form_row(registrationForm.telephone) }}
         {{ form_row(registrationForm.ville) }}
         {{ form_row(registrationForm.email) }}
+        {{ form_row(registrationForm.roles) }}
         {{ form_row(registrationForm.plainPassword) }}
         {{ form_row(registrationForm.agreeTerms) }}
         <button type="submit" class="btn">Register</button>
