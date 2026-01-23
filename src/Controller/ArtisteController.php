@@ -39,6 +39,40 @@ class ArtisteController extends AbstractController
         $profils = $artisteRepo->findAll(); // filtre profils publics à ajouter si besoin
         return $this->render('artiste/profils_publics.html.twig', ['profils' => $profils]);
     }
+
+    #[Route('/new', name: 'app_artiste_new', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_ARTISTE')]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $artiste = new Artiste();
+        $form = $this->createForm(ArtisteForm::class, $artiste);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // **UPLOAD IMAGE MANUEL**
+            $imageFile = $form->get('imagePath')->getData();
+            if ($imageFile) {
+                $uploadsDir = 'uploads/artistes/';
+                if (!is_dir($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir)) {
+                    mkdir($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir, 0775, true);
+                }
+                
+                $newFilename = uniqid().'.'.$imageFile->guessExtension();
+                $imageFile->move($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir, $newFilename);
+                $artiste->setImagePath($newFilename); // SEULEMENT le nom du fichier
+            }
+
+            $em->persist($artiste);
+            $em->flush();
+
+            return $this->redirectToRoute('app_artiste_index');
+        }
+
+        return $this->render('artiste/new.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
     #[Route('/artiste/{id}', name: 'app_artiste_show', methods: ['GET'])]
     public function show(Artiste $artiste): Response
     {
@@ -49,25 +83,39 @@ class ArtisteController extends AbstractController
     #[Route('/artiste/{id}/edit', name: 'app_artiste_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Artiste $artiste, EntityManagerInterface $em): Response
     {
-        // Création du formulaire lié à l'entité Artiste
         $form = $this->createForm(ArtisteForm::class, $artiste);
         $form->handleRequest($request);
 
-        // Traitement du formulaire soumis
         if ($form->isSubmitted() && $form->isValid()) {
-            // Enregistrement des modifications
-            $em->flush();
+            // Upload nouvelle image si fournie
+            $imageFile = $form->get('imagePath')->getData();
+            if ($imageFile) {
+                // Supprime ancienne image si existe
+                if ($artiste->getImagePath()) {
+                    $oldFile = $this->getParameter('kernel.project_dir').'/public/uploads/artistes/'.$artiste->getImagePath();
+                    if (file_exists($oldFile)) unlink($oldFile);
+                }
+                
+                $uploadsDir = 'uploads/artistes/';
+                if (!is_dir($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir)) {
+                    mkdir($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir, 0775, true);
+                }
+                
+                $newFilename = uniqid().'.'.$imageFile->guessExtension();
+                $imageFile->move($this->getParameter('kernel.project_dir').'/public/'.$uploadsDir, $newFilename);
+                $artiste->setImagePath($newFilename);
+            }
 
-            // Redirection vers la liste ou la page de détail
+            $em->flush();
             return $this->redirectToRoute('app_artiste_index');
         }
 
-        // Envoi du formulaire à la vue, avec l'entité artiste pour affichage
         return $this->render('artiste/edit.html.twig', [
             'artiste' => $artiste,
-            'form' => $form->createView(),  // Passe la vue du formulaire au template Twig
+            'form' => $form->createView(),
         ]);
     }
+
 
 
     #[Route('/artiste/{id}', name: 'app_artiste_delete', methods: ['POST'])]

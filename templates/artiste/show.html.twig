@@ -1,30 +1,65 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Artiste{% endblock %}
+{% block title %}Profil Artiste #{{ artiste.id }}{% endblock %}
 
 {% block body %}
-    <h1>Artiste</h1>
+<div class="profil-container">
+    <!-- Header Image + Infos -->
+    <section class="profil-header">
+        {% if artiste.imagePath %}
+            <div class="profil-avatar">
+                <img src="{{ asset('uploads/artistes/' ~ artiste.imagePath) }}" 
+                     alt="Photo artiste" class="avatar-image">
+            </div>
+        {% else %}
+            <div class="profil-avatar no-image">
+                <div class="avatar-placeholder">
+                    <span>👤</span>
+                </div>
+            </div>
+        {% endif %}
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ artiste.id }}</td>
-            </tr>
-            <tr>
-                <th>Bio</th>
-                <td>{{ artiste.bio }}</td>
-            </tr>
-            <tr>
-                <th>Url</th>
-                <td>{{ artiste.url }}</td>
-            </tr>
-        </tbody>
-    </table>
+        <div class="profil-infos">
+            <h1>Artiste #{{ artiste.id }}</h1>
+            {% if artiste.bio %}
+                <p class="bio">{{ artiste.bio }}</p>
+            {% endif %}
+            {% if artiste.url %}
+                <a href="{{ artiste.url }}" target="_blank" class="external-link">
+                    🔗 {{ artiste.url }}
+                </a>
+            {% endif %}
+        </div>
+    </section>
 
-    <a href="{{ path('app_artiste_index') }}">back to list</a>
+    <!-- Médias -->
+    <section class="profil-medias">
+        {% if artiste.audioPath %}
+            <div class="media-item">
+                <h3>🎵 Audio</h3>
+                <audio controls class="media-player">
+                    <source src="{{ asset('uploads/artistes/' ~ artiste.audioPath) }}" type="audio/mpeg">
+                    Navigateur incompatible
+                </audio>
+            </div>
+        {% endif %}
 
-    <a href="{{ path('app_artiste_edit', {'id': artiste.id}) }}">edit</a>
+        {% if artiste.videoPath %}
+            <div class="media-item">
+                <h3>🎥 Vidéo</h3>
+                <video controls class="media-player" poster="{{ asset('uploads/artistes/' ~ artiste.imagePath) }}">
+                    <source src="{{ asset('uploads/artistes/' ~ artiste.videoPath) }}" type="video/mp4">
+                    Navigateur incompatible
+                </video>
+            </div>
+        {% endif %}
+    </section>
 
-    {{ include('artiste/_delete_form.html.twig') }}
+    <!-- Actions -->
+    <div class="profil-actions">
+        <a href="{{ path('app_artiste_index') }}" class="btn btn-secondary">← Liste</a>
+        <a href="{{ path('app_artiste_edit', {'id': artiste.id}) }}" class="btn btn-primary">✏️ Modifier</a>
+        {{ include('artiste/_delete_form.html.twig') }}
+    </div>
+</div>
 {% endblock %}

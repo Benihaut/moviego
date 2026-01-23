@@ -9,11 +9,15 @@
 
     {% block stylesheets %}
         <style>
-            /* Padding pour navbar fixe en bas */
+            /* Padding pour navbar fixe */
             body { padding-bottom: 70px; }
             main { min-height: calc(100vh - 140px); }
         </style>
+        
+        <!-- CSS artistes -->
+        <link rel="stylesheet" href="{{ asset('css/artistes.css') }}">
     {% endblock %}
+
 
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}

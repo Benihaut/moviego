@@ -3,35 +3,60 @@
 {% block title %}Artiste index{% endblock %}
 
 {% block body %}
-    <h1>Artiste index</h1>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Bio</th>
-                <th>Url</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for artiste in artistes %}
-            <tr>
-                <td>{{ artiste.id }}</td>
-                <td>{{ artiste.bio }}</td>
-                <td>{{ artiste.url }}</td>
-                <td>
-                    <a href="{{ path('app_artiste_show', {'id': artiste.id}) }}">show</a>
-                    <a href="{{ path('app_artiste_edit', {'id': artiste.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="4">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
+    <h1>Artistes</h1>
     
+    <div class="artistes-grid">
+        {% for artiste in artistes %}
+            <div class="artiste-card">
+                {# IMAGE #}
+                {% if artiste.imagePath %}
+                    <div class="artiste-image">
+                        <img src="{{ asset('uploads/artistes/' ~ artiste.imagePath) }}" 
+                             alt="{{ artiste.id }}" loading="lazy">
+                    </div>
+                {% else %}
+                    <div class="artiste-image artiste-no-image">
+                        <i class="icon-user"></i>
+                    </div>
+                {% endif %}
+
+                <div class="artiste-content">
+                    <h3>{{ artiste.id ?: 'Sans nom' }}</h3>
+                    <p>{{ artiste.bio|slice(0, 100) ~ '...'|raw }}</p>
+                    
+                    {# AUDIO #}
+                    {% if artiste.audioPath %}
+                        <div class="artiste-media">
+                            <audio controls>
+                                <source src="{{ asset('uploads/artistes/' ~ artiste.audioPath) }}" type="audio/mpeg">
+                            </audio>
+                        </div>
+                    {% endif %}
+
+                    {# VIDÉO #}
+                    {% if artiste.videoPath %}
+                        <div class="artiste-media">
+                            <video controls preload="metadata">
+                                <source src="{{ asset('uploads/artistes/' ~ artiste.videoPath) }}" type="video/mp4">
+                            </video>
+                        </div>
+                    {% endif %}
+
+                    {# URL #}
+                    {% if artiste.url %}
+                        <a href="{{ artiste.url }}" class="artiste-link" target="_blank">Site web</a>
+                    {% endif %}
+                </div>
+
+                <div class="artiste-actions">
+                    <a href="{{ path('app_artiste_show', {'id': artiste.id}) }}" class="btn-action btn-view">Voir</a>
+                    <a href="{{ path('app_artiste_edit', {'id': artiste.id}) }}" class="btn-action btn-edit">Éditer</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Aucun artiste. <a href="{{ path('app_artiste_new') }}">Créer le premier</a></p>
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}

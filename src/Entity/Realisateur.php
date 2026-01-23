@@ -22,6 +22,15 @@ class Realisateur
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $url = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagePath = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $audioPath = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $videoPath = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -64,6 +73,42 @@ class Realisateur
     public function setUrl(?string $url): static
     {
         $this->url = $url;
+
+        return $this;
+    }
+
+        public function getImagePath(): ?string
+    {
+        return $this->imagePath;
+    }
+
+    public function setImagePath(?string $imagePath): static
+    {
+        $this->imagePath = $imagePath;
+
+        return $this;
+    }
+
+    public function getAudioPath(): ?string
+    {
+        return $this->audioPath;
+    }
+
+    public function setAudioPath(?string $audioPath): static
+    {
+        $this->audioPath = $audioPath;
+
+        return $this;
+    }
+
+    public function getVideoPath(): ?string
+    {
+        return $this->videoPath;
+    }
+
+    public function setVideoPath(?string $videoPath): static
+    {
+        $this->videoPath = $videoPath;
 
         return $this;
     }
